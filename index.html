@@ -260,4 +260,403 @@
       { en: "Deploy", read: "迪-普-洛-伊", zh: "部署上线", ex: "把做好的网页或工具发布到网上大家能访问。" },
       { en: "SDK", read: "S-D-K", zh: "软件开发工具包", ex: "官方打包好方便你快速接入的现成工具箱。" },
       { en: "JSON", read: "杰-森", zh: "JSON 数据格式", ex: "软件和 AI 之间最爱用的结构化清单格式。" },
-      { en:
+      { en: "Markdown", read: "玛-克 档", zh: "轻量排版格式", ex: "AI 输出带标题和加粗文字时常用的格式。" },
+
+      // Day 14: 视觉、图片与设计
+      { en: "Computer Vision", read: "康-普-优-特 维-申", zh: "计算机视觉", ex: "让 AI 看懂照片和视频里有什么东西。" },
+      { en: "OCR", read: "O-C-R", zh: "图文识别", ex: "把截图或纸质书上的字扫描成可复制文字。" },
+      { en: "Resolution", read: "瑞-佐-露-申", zh: "分辨率 / 清晰度", ex: "比如 1080P、4K，越高画面越清楚。" },
+      { en: "Aspect Ratio", read: "阿-斯-派-克-特 瑞-肖", zh: "画面比例", ex: "比如竖屏 9:16、横屏 16:9、方图 1:1。" },
+      { en: "Upscale", read: "阿-普 斯-开-欧", zh: "高清放大", ex: "把模糊的小图通过 AI 变清晰放大。" },
+      { en: "Inpainting", read: "音-佩-因-丁", zh: "局部重绘", ex: "涂掉图片里不满意的一块，让 AI 只改那一块。" },
+      { en: "Outpainting", read: "奥-特 佩-因-丁", zh: "扩图", ex: "把图片边缘向外无限延伸补全画面。" },
+      { en: "Style Transfer", read: "斯-泰-欧 传-斯-佛", zh: "风格迁移", ex: "把一张普通照片变成宫崎骏或水墨画风。" },
+      { en: "Background Removal", read: "白-克-格-朗-德 瑞-木-欧", zh: "抠图 / 去背景", ex: "一键把人像或产品从背景里抠出来。" },
+      { en: "Render", read: "软-德", zh: "渲染", ex: "电脑把剪好的视频或 3D 画面最终导出成品。" },
+
+      // Day 15: 音视频与后期剪辑
+      { en: "Voiceover", read: "沃-易-斯 欧-佛", zh: "配音 / 旁白", ex: "给画面配上讲解或朗读的声音。" },
+      { en: "Dubbing", read: "达-宾", zh: "译制配音", ex: "把中文视频配成英语等其他语言并保留原音色。" },
+      { en: "Caption / Subtitle", read: "开-普-申 / 萨-布-泰-头", zh: "字幕", ex: "视频画面底部跟着说话跳出来的文字。" },
+      { en: "Transcript", read: "传-斯-克-瑞-普-特", zh: "逐字稿", ex: "把录音或视频里说的每一个字转成的文字。" },
+      { en: "Avatar", read: "阿-瓦-塔", zh: "虚拟形象 / 数字人", ex: "代表你在镜头前说话的 AI 化身。" },
+      { en: "Frame Rate", read: "夫-瑞-姆 瑞-特", zh: "帧率（FPS）", ex: "视频每秒闪过多少张画面，越高越丝滑。" },
+      { en: "Timeline", read: "泰-姆 赖-恩", zh: "时间线", ex: "剪辑软件里摆放视频、音频和字幕的长条。" },
+      { en: "B-roll", read: "B 肉-欧", zh: "空镜头 / 辅助画面", ex: "口播时切出去展示的风景或操作特写镜头。" },
+      { en: "Audio Split", read: "奥-迪-欧 斯-普-利-特", zh: "音频切分", ex: "把几小时的长录音切成方便处理的小段。" },
+      { en: "Noise Reduction", read: "闹-易-兹 瑞-达-克-申", zh: "降噪", ex: "把录音里的电流声和环境杂音去掉。" },
+
+      // Day 16: 数据与机器学习进阶
+      { en: "Dataset", read: "德-塔 赛-特", zh: "数据集", ex: "整理好用来喂给 AI 训练的一整包资料。" },
+      { en: "Labeling", read: "雷-波-林", zh: "数据标注", ex: "给图片或文字贴标签，告诉 AI 这是猫还是狗。" },
+      { en: "Supervised Learning", read: "苏-普-歪-兹-德 勒-宁", zh: "监督学习", ex: "给 AI 标准答案来学习的方法。" },
+      { en: "Unsupervised Learning", read: "安-苏-普-歪-兹-德 勒-宁", zh: "无监督学习", ex: "不给答案，让 AI 自己找数据里的分类。" },
+      { en: "Overfitting", read: "欧-佛 飞-丁", zh: "过拟合", ex: "AI 死记硬背训练题，换道新题就不会做了。" },
+      { en: "Algorithmic Bias", read: "奥-格-瑞-森姆 拜-阿-斯", zh: "算法偏见", ex: "数据不公平导致 AI 回答带有偏见。" },
+      { en: "Synthetic Data", read: "辛-塞-提-克 德-塔", zh: "合成数据", ex: "用 AI 生成的假数据，反过来再去训练新 AI。" },
+      { en: "Pipeline", read: "派-普 赖-恩", zh: "数据流水线", ex: "从输入原料到产出结果的自动化通道。" },
+      { en: "Analytics", read: "阿-纳-利-提-克-斯", zh: "数据分析", ex: "看播放量、转化率等数据找出规律。" },
+      { en: "Metric", read: "麦-吹-克", zh: "指标", ex: "衡量好坏的数字，比如完播率、点赞率。" },
+
+      // Day 17: 安全、规则与风险
+      { en: "AI Safety", read: "A-I 塞-夫-提", zh: "AI 安全", ex: "确保 AI 不会失控或被拿去做坏事。" },
+      { en: "AI Ethics", read: "A-I 艾-塞-克-斯", zh: "AI 伦理", ex: "用 AI 时要守的道德和公平底线。" },
+      { en: "Governance", read: "嘎-文-南-斯", zh: "治理 / 合规", ex: "企业管谁能用 AI、怎么审核内容的制度。" },
+      { en: "Guardrails", read: "嘎-德 瑞-欧-兹", zh: "安全护栏", ex: "防止 AI 瞎说违禁内容或乱操作软件的边界。" },
+      { en: "Watermark", read: "沃-特 玛-克", zh: "水印", ex: "打在图片、视频或音频里的 AI 生成标记。" },
+      { en: "SynthID", read: "辛-斯 I-D", zh: "谷歌隐形水印", ex: "藏在 AI 作品里的隐形标记，人眼看不出。" },
+      { en: "Deepfake", read: "迪-普 菲-克", zh: "深度伪造", ex: "用 AI 换脸或合成假视频让人分不清真假。" },
+      { en: "Privacy", read: "普-瑞-瓦-西", zh: "隐私保护", ex: "保护你的聊天记录和文件不被拿去乱用。" },
+      { en: "Encryption", read: "恩-克-瑞-普-申", zh: "加密", ex: "把密码和数据锁起来防止被偷看。" },
+      { en: "Jailbreak", read: "杰-欧 布-瑞-克", zh: "越狱", ex: "用诡计绕开 AI 安全限制让它说不该说的话。" },
+
+      // Day 18: 产品与商业常见词
+      { en: "SaaS", read: "萨-斯", zh: "软件即服务", ex: "打开网页按月付费就能用的云端软件。" },
+      { en: "Freemium", read: "夫-瑞-米-阿姆", zh: "免费增值模式", ex: "基础功能免费，高级模型和额度要付费。" },
+      { en: "Paywall", read: "佩-沃-欧", zh: "付费墙", ex: "用到一半弹出来让你开会员的提示框。" },
+      { en: "Credit", read: "克-瑞-迪-特", zh: "点数 / 积分", ex: "AI 平台用来扣费的虚拟代币。" },
+      { en: "Billing", read: "比-林", zh: "账单 / 计费", ex: "看这个月花了多少钱、绑哪张卡的地方。" },
+      { en: "Changelog", read: "切-因-支 劳-格", zh: "更新日志", ex: "官方记录每次版本更新改了啥的清单。" },
+      { en: "Roadmap", read: "肉-德 麦-普", zh: "路线图", ex: "产品接下来几个月的开发计划。" },
+      { en: "Beta", read: "贝-塔", zh: "公测版 / 测试版", ex: "刚放出来让大家抢先体验、可能还有小 bug。" },
+      { en: "Preview", read: "普-瑞 维-优", zh: "预览版", ex: "正式版发布前先给大家看效果的版本。" },
+      { en: "Enterprise", read: "恩-特-普-瑞-兹", zh: "企业版", ex: "给大公司用、带权限管理的高级版本。" },
+
+      // Day 19: 增长、运营与流量词
+      { en: "Traffic", read: "传-飞-克", zh: "流量", ex: "看到你内容或进你主页的观众人数。" },
+      { en: "Conversion", read: "康-佛-申", zh: "转化率", ex: "看你视频的人里，有多少真的加微信或买了。" },
+      { en: "Hook", read: "虎-克", zh: "黄金开头 / 钩子", ex: "视频前 3 秒把人留住不划走的那句话。" },
+      { en: "Retention", read: "瑞-坦-申", zh: "留存率 / 完播率", ex: "有多少观众坚持看到了视频最后。" },
+      { en: "Engagement", read: "恩-给-支-闷-特", zh: "互动率", ex: "点赞、评论、转发、收藏的综合热度。" },
+      { en: "Viral", read: "歪-肉", zh: "爆款 / 病毒式传播", ex: "播放量远超平时、一下子火起来的作品。" },
+      { en: "Niche", read: "尼-什", zh: "细分赛道", ex: "你专注做的那个小领域，比如银发情感。" },
+      { en: "CTA", read: "C-T-A", zh: "行动号召", ex: "结尾那句“点关注、进粉丝群、看评论区”。" },
+      { en: "SEO", read: "S-E-O", zh: "搜索引擎优化", ex: "埋好关键词让别人搜的时候能搜到你。" },
+      { en: "Funnel", read: "法-闹", zh: "转化漏斗", ex: "从刷到视频→关注→私信→成交的筛选路径。" },
+
+      // Day 20: 职场效率与高阶概念
+      { en: "OpenAI", read: "欧-喷 A-I", zh: "OpenAI 公司", ex: "做出 ChatGPT 和 Sora 的 AI 巨头公司。" },
+      { en: "Anthropic", read: "安-斯-肉-皮-克", zh: "Anthropic 公司", ex: "做出 Claude 大模型的 AI 公司。" },
+      { en: "DeepMind", read: "迪-普 卖-德", zh: "谷歌 DeepMind", ex: "谷歌旗下研发 Gemini 的顶级 AI 实验室。" },
+      { en: "Multitasking", read: "毛-提 塔-斯-金", zh: "多任务处理", ex: "同时并行处理好几件工作。" },
+      { en: "Productivity", read: "普-肉-达-克-提-维-提", zh: "生产力 / 效率", ex: "用更少的时间产出更多高质量内容。" },
+      { en: "Scalable", read: "斯-开-拉-波", zh: "可放大的 / 可复制", ex: "能从 1 个号轻松复制到 10 个号跑量。" },
+      { en: "No-Code", read: "诺 口-德", zh: "无代码", ex: "不用写一行代码，靠拖拽就能搭工具。" },
+      { en: "Low-Code", read: "肉 口-德", zh: "低代码", ex: "只需要写一点点配置就能做出应用。" },
+      { en: "AI Native", read: "A-I 内-提-夫", zh: "AI 原生", ex: "从第一天起就是围绕 AI 能力设计的产品。" },
+      { en: "Singularity", read: "辛-优-拉-瑞-提", zh: "技术奇点", ex: "AI 彻底改变人类社会速度的爆发拐点。" }
+    ];
+
+    const STORAGE_KEY = "ai_english_200_progress_v2";
+    const DAYS_COUNT = Math.ceil(WORDS.length / 10);
+    let state = loadState();
+    let currentDay = 1;
+    let viewMode = "list"; // 'list' | 'focus'
+    let focusIndex = 0;
+    let timerSeconds = 300;
+    let timerInterval = null;
+    let englishVoice = null;
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { mastered: [], checkIns: {} };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 加载最自然的英语语音
+    function pickEnglishVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      englishVoice =
+        voices.find(v => v.lang === "en-US" && /Natural|Samantha|Google|Jenny|Aria/i.test(v.name)) ||
+        voices.find(v => v.lang === "en-US") ||
+        voices.find(v => v.lang.startsWith("en")) ||
+        null;
+    }
+    if ("speechSynthesis" in window) {
+      pickEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+    }
+
+    function speak(text, mode = "normal") {
+      if (!("speechSynthesis" in window)) {
+        alert("当前浏览器不支持语音朗读，请使用 Chrome / Edge / ego 浏览器。");
+        return;
+      }
+      window.speechSynthesis.cancel(); // 强制停止上一句，避免队列卡顿导致变速失效
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      if (englishVoice) utter.voice = englishVoice;
+
+      // 明确区分正常读(1.0)与超慢速跟读(0.55)
+      if (mode === "slow") {
+        utter.rate = 0.55;
+        utter.pitch = 0.95;
+        showAudioBar(`🐢 正在慢速跟读 (0.55x)：${text}`, "slow");
+      } else {
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        showAudioBar(`🔊 正在正常朗读 (1.0x)：${text}`, "normal");
+      }
+
+      utter.onend = () => hideAudioBar();
+      utter.onerror = () => hideAudioBar();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopAudio() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      hideAudioBar();
+    }
+
+    function showAudioBar(msg, mode) {
+      const bar = document.getElementById("audioStatusBar");
+      const txt = document.getElementById("audioStatusText");
+      bar.className = `rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-between ${
+        mode === "slow"
+          ? "bg-amber-100 text-amber-900 border border-amber-300 speaking-slow"
+          : "bg-blue-100 text-blue-900 border border-blue-300 speaking-normal"
+      }`;
+      txt.textContent = msg;
+    }
+
+    function hideAudioBar() {
+      document.getElementById("audioStatusBar").className = "hidden";
+    }
+
+    function toggleMastered(en) {
+      const idx = state.mastered.indexOf(en);
+      if (idx >= 0) state.mastered.splice(idx, 1);
+      else state.mastered.push(en);
+      saveState();
+      render();
+    }
+
+    function checkInToday() {
+      const today = getTodayStr();
+      const dayWords = getDayWords(currentDay);
+      const doneInDay = dayWords.filter(w => state.mastered.includes(w.en)).length;
+      state.checkIns[today] = {
+        date: today,
+        day: currentDay,
+        doneCount: doneInDay,
+        time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+      };
+      saveState();
+      updateHeaderStats();
+      alert(`🎉 打卡成功！\n日期：${today}\n今日学习：Day ${currentDay}（已掌握 ${doneInDay}/10 词）`);
+    }
+
+    function getDayWords(day) {
+      const start = (day - 1) * 10;
+      return WORDS.slice(start, start + 10);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "继续";
+      } else {
+        btn.textContent = "暂停";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerText();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "完成!";
+            alert("⏰ 5 分钟到啦！今天的学习任务已完成，记得点一下“完成今日打卡”。");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 300;
+      document.getElementById("timerToggleBtn").textContent = "开始";
+      updateTimerText();
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function toggleViewMode() {
+      viewMode = viewMode === "list" ? "focus" : "list";
+      focusIndex = 0;
+      document.getElementById("viewModeBtn").textContent = viewMode === "list" ? "切换：单卡聚焦" : "切换：全部列表";
+      render();
+    }
+
+    function toggleHistoryModal(show) {
+      const modal = document.getElementById("historyModal");
+      if (show) {
+        renderHistory();
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function renderHistory() {
+      const keys = Object.keys(state.checkIns).sort().reverse();
+      document.getElementById("statMastered").textContent = state.mastered.length;
+      document.getElementById("statDays").textContent = keys.length;
+      const list = document.getElementById("historyList");
+      if (keys.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">还没有打卡记录，学完点“完成今日打卡”就会记在这里。</div>`;
+        return;
+      }
+      list.innerHTML = keys.map(k => {
+        const r = state.checkIns[k];
+        return `<div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs">
+          <div>
+            <span class="font-bold text-slate-800">${r.date}</span>
+            <span class="text-slate-400 ml-1">${r.time || ""}</span>
+          </div>
+          <div class="font-semibold text-emerald-700">Day ${r.day} · 掌握 ${r.doneCount}/10</div>
+        </div>`;
+      }).join("");
+    }
+
+    function resetAllProgress() {
+      if (confirm("确定要清空所有学习进度和打卡记录吗？")) {
+        state = { mastered: [], checkIns: {} };
+        saveState();
+        render();
+        renderHistory();
+      }
+    }
+
+    function updateHeaderStats() {
+      const days = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      const now = new Date();
+      document.getElementById("todayDateText").textContent = `今天：${getTodayStr()} ${days[now.getDay()]} · 每日只需 5 分钟`;
+      const checkInKeys = Object.keys(state.checkIns);
+      document.getElementById("streakCount").textContent = checkInKeys.length;
+      document.getElementById("progressLabel").textContent = `总进度：已掌握 ${state.mastered.length} / ${WORDS.length}`;
+      document.getElementById("progressBar").style.width = `${Math.round((state.mastered.length / WORDS.length) * 100)}%`;
+
+      const todayDone = !!state.checkIns[getTodayStr()];
+      const btn = document.getElementById("checkInBtn");
+      btn.textContent = todayDone ? "✓ 今日已打卡" : "✓ 完成今日打卡";
+      btn.className = `text-xs font-bold px-3.5 py-2 rounded-xl ${
+        todayDone ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-emerald-600 hover:bg-emerald-700 text-white"
+      }`;
+    }
+
+    function renderDayTabs() {
+      const wrap = document.getElementById("dayTabs");
+      let html = "";
+      for (let d = 1; d <= DAYS_COUNT; d++) {
+        const ws = getDayWords(d);
+        const done = ws.filter(w => state.mastered.includes(w.en)).length;
+        const active = d === currentDay;
+        html += `<button onclick="selectDay(${d})" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-xl border transition ${
+          active
+            ? "bg-slate-900 text-white border-slate-900"
+            : done === 10
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        }">Day ${d}${done === 10 ? " ✓" : ""}</button>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function selectDay(d) {
+      currentDay = d;
+      focusIndex = 0;
+      document.getElementById("searchInput").value = "";
+      render();
+    }
+
+    function cardHTML(w, big = false) {
+      const isDone = state.mastered.includes(w.en);
+      const safeEn = w.en.replace(/'/g, "\\'");
+      return `
+      <div class="bg-white rounded-2xl ${big ? "p-7" : "p-4"} card-shadow border ${isDone ? "border-emerald-200 bg-emerald-50/30" : "border-slate-100"} flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="${big ? "text-4xl" : "text-2xl"} font-extrabold text-slate-900 tracking-tight">${w.en}</div>
+              <div class="text-xs text-slate-500 mt-1">谐音提示：<span class="font-semibold text-blue-700">${w.read}</span></div>
+            </div>
+            <button onclick="toggleMastered('${safeEn}')" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg border ${
+              isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+            }">${isDone ? "已记住 ✓" : "标记记住"}</button>
+          </div>
+          <div class="mt-3">
+            <div class="${big ? "text-2xl" : "text-lg"} font-bold text-slate-800">${w.zh}</div>
+            <p class="${big ? "text-base" : "text-sm"} text-slate-600 mt-1.5 leading-relaxed">${w.ex}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+          <button onclick="speak('${safeEn}', 'normal')" class="flex-1 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl">🔊 正常读 (1.0x)</button>
+          <button onclick="speak('${safeEn}', 'slow')" class="flex-1 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl">🐢 慢速跟读 (0.55x)</button>
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      updateHeaderStats();
+      renderDayTabs();
+
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      let list = kw
+        ? WORDS.filter(w => w.en.toLowerCase().includes(kw) || w.zh.toLowerCase().includes(kw) || w.ex.toLowerCase().includes(kw))
+        : getDayWords(currentDay);
+
+      document.getElementById("dayTitleLabel").textContent = kw
+        ? `搜索结果（共 ${list.length} 个词）`
+        : `Day ${currentDay}（共 ${list.length} 个词）`;
+
+      const container = document.getElementById("cardsContainer");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center text-sm text-slate-400">没找到相关词汇，换个词试试。</div>`;
+        return;
+      }
+
+      if (viewMode === "focus" && !kw) {
+        const w = list[focusIndex] || list[0];
+        container.innerHTML = `
+          <div class="max-w-xl mx-auto space-y-4">
+            ${cardHTML(w, true)}
+            <div class="flex items-center justify-between">
+              <button onclick="moveFocus(-1, ${list.length})" class="text-sm font-bold bg-white border border-slate-200 px-4 py-2 rounded-xl hover:bg-slate-50">← 上一个</button>
+              <span class="text-xs font-bold text-slate-500">${focusIndex + 1} / ${list.length}</span>
+              <button onclick="moveFocus(1, ${list.length})" class="text-sm font-bold bg-slate-900 text-white px-4 py-2 rounded-xl hover:bg-slate-800">下一个 →</button>
+            </div>
+          </div>`;
+      } else {
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${list.map(w => cardHTML(w, false)).join("")}</div>`;
+      }
+    }
+
+    function moveFocus(step, len) {
+      focusIndex = (focusIndex + step + len) % len;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
