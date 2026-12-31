@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5分钟 AI 扫盲点读卡（第 1 天）</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Inter & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自定义细节动画与护眼滚动条 */
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+        }
+        .card-shadow-hover:hover {
+            box-shadow: 0 14px 36px -5px rgba(79, 70, 229, 0.12), 0 6px 16px -2px rgba(15, 23, 42, 0.06);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            70% { transform: scale(1.06); opacity: 0; }
+            100% { transform: scale(1.06); opacity: 0; }
+        }
+        .speaking-active {
+            position: relative;
+        }
+        .speaking-active::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 1rem;
+            border: 2px solid #4f46e5;
+            animation: pulse-ring 1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- 顶部导航与控制台 -->
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- 标题 -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
+                            5分钟 AI 扫盲点读卡 <span class="text-indigo-600 text-sm sm:text-base font-semibold ml-1">（第 1 天）</span>
+                        </h1>
+                        <p class="text-xs text-slate-500">零基础专用 · 听一听、混个脸熟就行</p>
+                    </div>
+                </div>
+
+                <!-- 5分钟倒计时器 -->
+                <div class="flex items-center justify-between sm:justify-end gap-2 bg-slate-100/90 p-1.5 pl-3.5 rounded-2xl border border-slate-200/70">
+                    <div class="flex items-center gap-2 mr-1">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="timer-display" class="font-mono text-base sm:text-lg font-bold text-slate-800 tracking-wider">05:00</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button id="timer-toggle-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 transition cursor-pointer">
+                            开始
+                        </button>
+                        <button id="timer-reset-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 active:scale-95 transition cursor-pointer" title="重置为5分钟">
+                            重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="mt-3.5">
+                <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+                    <span id="progress-text" class="text-slate-600">已混个脸熟 <strong class="text-emerald-600 font-bold text-sm">0</strong> / 10</span>
+                    <button id="reset-progress-btn" class="text-slate-400 hover:text-slate-600 underline decoration-slate-300 underline-offset-2 transition cursor-pointer">
+                        清空进度
+                    </button>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 sm:px-6 sm:py-7 flex flex-col">
+
+        <!-- 浏览器语音不支持提示（默认隐藏） -->
+        <div id="speech-warning" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"></path>
+            </svg>
+            <div>
+                <p class="font-semibold">当前浏览器不支持语音朗读</p>
+                <p class="text-xs text-amber-700 mt-0.5">你可以先参考卡片上的中文谐音和音标来跟读，或换用新版 Chrome、Edge、Safari 浏览器打开本页面体验点击发音。</p>
+            </div>
+        </div>
+
+        <!-- 筛选与模式切换栏 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <!-- 分类筛选 -->
+            <div id="filter-tabs" class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl overflow-x-auto">
+                <button data-filter="all" class="filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-white text-indigo-700 shadow-sm">
+                    全部 <span class="text-xs opacity-75 ml-0.5">(10)</span>
+                </button>
+                <button data-filter="高频工具词" class="filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                    高频工具词 <span class="text-xs opacity-75 ml-0.5">(6)</span>
+                </button>
+                <button data-filter="AI大模型名字" class="filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                    AI大模型名字 <span class="text-xs opacity-75 ml-0.5">(4)</span>
+                </button>
+            </div>
+
+            <!-- 视图模式切换 -->
+            <div class="flex items-center gap-1 bg-white p-1 rounded-2xl border border-slate-200/80 self-start sm:self-auto shadow-sm">
+                <button id="mode-focus-btn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white">
+                    单张聚焦点读
+                </button>
+                <button id="mode-list-btn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+                    全部列表
+                </button>
+            </div>
+        </div>
+
+        <!-- 视图1：单张聚焦点读模式 -->
+        <section id="focus-view" class="flex-1 flex flex-col">
+            <div id="focus-card-container" class="w-full max-w-2xl mx-auto">
+                <!-- 动态渲染单张卡片 -->
+            </div>
+
+            <!-- 快捷键提示 -->
+            <div class="hidden sm:flex items-center justify-center gap-5 mt-5 text-xs text-slate-400">
+                <span class="flex items-center gap-1.5"><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-slate-500 font-mono shadow-sm">←</kbd> <kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-slate-500 font-mono shadow-sm">→</kbd> 切换卡片</span>
+                <span class="flex items-center gap-1.5"><kbd class="px-2.5 py-0.5 bg-white border border-slate-200 rounded-md text-slate-500 font-mono shadow-sm">空格</kbd> 正常读音</span>
+            </div>
+        </section>
+
+        <!-- 视图2：全部列表模式 -->
+        <section id="list-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            <!-- 动态渲染全部卡片 -->
+        </section>
+
+    </main>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900/90 text-white text-sm font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-300 whitespace-nowrap">
+        提示信息
+    </div>
+
+    <script>
+        // 1. 内置 10 个零基础 AI 扫盲词库
+        const WORD_BANK = [
+            {
+                id: 1,
+                category: '高频工具词',
+                word: 'Prompt',
+                phonetic: '/prɑːmpt/',
+                homophone: '普朗普特',
+                shortMeaning: '提示词',
+                explain: '你发给 AI 的那段话或指令。',
+                example: '“这个 Prompt 写得好，AI 出图就准。”'
+            },
+            {
+                id: 2,
+                category: '高频工具词',
+                word: 'Token',
+                phonetic: '/ˈtoʊkən/',
+                homophone: '头肯',
+                shortMeaning: '词元（字数额度）',
+                explain: 'AI 计算字数和收费的单位，你可以当成“字数点券”。',
+                example: '“今天用太猛了，Token 额度快耗光了。”'
+            },
+            {
+                id: 3,
+                category: '高频工具词',
+                word: 'API',
+                phonetic: '/ˌeɪ.piː.ˈaɪ/',
+                homophone: 'A-P-I',
+                shortMeaning: '接口 / 钥匙',
+                explain: '让别的软件自动调用 AI 的“插头”或“通行证”。',
+                example: '“填个 API Key，软件就能连上大模型了。”'
+            },
+            {
+                id: 4,
+                category: '高频工具词',
+                word: 'Agent',
+                phonetic: '/ˈeɪ.dʒənt/',
+                homophone: '诶-真特',
+                shortMeaning: '智能体',
+                explain: '不仅能陪聊，还能自己动手帮你干活的 AI 助理。',
+                example: '“搭个 Agent 每天自动帮我汇总表格。”'
+            },
+            {
+                id: 5,
+                category: '高频工具词',
+                word: 'Context',
+                phonetic: '/ˈkɑːn.tekst/',
+                homophone: '康-泰克斯特',
+                shortMeaning: '上下文',
+                explain: 'AI 的“短期记忆”，它一次能记住你前面说了多少话。',
+                example: '“聊太长了，超出它的 Context 它就忘掉开头了。”'
+            },
+            {
+                id: 6,
+                category: '高频工具词',
+                word: 'Model',
+                phonetic: '/ˈmɑː.dəl/',
+                homophone: '马-豆',
+                shortMeaning: '模型 / 大模型',
+                explain: '背后的那个“AI 大脑”本身。',
+                example: '“换个更聪明的 Model 来写文案。”'
+            },
+            {
+                id: 7,
+                category: 'AI大模型名字',
+                word: 'ChatGPT',
+                phonetic: '/ˌtʃæt.dʒiː.piː.ˈtiː/',
+                homophone: '切特 G-P-T',
+                shortMeaning: 'OpenAI 的聊天大模型',
+                explain: '最早火出圈的全能 AI 聊天助手。',
+                example: '“不会的问题先丢给 ChatGPT 问问。”'
+            },
+            {
+                id: 8,
+                category: 'AI大模型名字',
+                word: 'Claude',
+                phonetic: '/klɔːd/',
+                homophone: '克劳德',
+                shortMeaning: 'Anthropic 的大模型',
+                explain: '以写文章自然、逻辑强、写代码厉害出名的大模型。',
+                example: '“改稿子和写代码，很多人喜欢用 Claude。”'
+            },
+            {
+                id: 9,
+                category: 'AI大模型名字',
+                word: 'Gemini',
+                phonetic: '/ˈdʒem.ɪ.naɪ/',
+                homophone: '杰米奈',
+                shortMeaning: '谷歌（Google）的大模型',
+                explain: '谷歌家的全能 AI，看图、读长视频和文档都很方便。',
+                example: '“我现在就在用 Gemini 学英语。”'
+            },
+            {
+                id: 10,
+                category: 'AI大模型名字',
+                word: 'DeepSeek',
+                phonetic: '/ˈdiːp.siːk/',
+                homophone: '迪普-西克',
+                shortMeaning: '深度求索大模型',
+                explain: '国内超火的开源大模型，中文表达和推理很强。',
+                example: '“用 DeepSeek 帮我想几个短视频标题。”'
+            }
+        ];
+
+        // 2. 应用状态管理
+        const STORAGE_KEY = 'ai_literacy_day1_mastered';
+        let state = {
+            filter: 'all',        // 'all' | '高频工具词' | 'AI大模型名字'
+            mode: 'focus',        // 'focus' | 'list'
+            currentIndex: 0,      // 当前聚焦模式下在筛选列表中的索引
+            masteredIds: new Set(),
+            // 倒计时状态
+            timerSeconds: 300,
+            timerRunning: false,
+            timerInterval: null
+        };
+
+        // 读取本地保存的进度
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const arr = JSON.parse(saved);
+                    if (Array.isArray(arr)) {
+                        state.masteredIds = new Set(arr);
+                    }
+                }
+            } catch (e) {
+                console.warn('读取本地进度失败:', e);
+            }
+        }
+
+        // 保存进度到本地
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(state.masteredIds)));
+            } catch (e) {
+                console.warn('保存本地进度失败:', e);
+            }
+        }
+
+        // 获取当前筛选后的词条
+        function getFilteredWords() {
+            if (state.filter === 'all') return WORD_BANK;
+            return WORD_BANK.filter(item => item.category === state.filter);
+        }
+
+        // 轻提示 Toast
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // 3. 语音朗读功能（Web Speech API）
+        const speechSupported = 'speechSynthesis' in window;
+        if (!speechSupported) {
+            document.getElementById('speech-warning').classList.remove('hidden');
+        }
+
+        function speakWord(text, rate, btnElement) {
+            if (!speechSupported) {
+                showToast('当前浏览器不支持语音，请参考谐音跟读');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = rate;
+
+                // 尝试优先挑选美式英语女声或自然声音
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
+                if (enVoice) utterance.voice = enVoice;
+
+                // 视觉反馈动画
+                document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+                if (btnElement) {
+                    btnElement.classList.add('speaking-active');
+                    utterance.onend = () => btnElement.classList.remove('speaking-active');
+                    utterance.onerror = () => btnElement.classList.remove('speaking-active');
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('语音播放失败:', e);
+                showToast('语音播放遇到一点小问题，请重试');
+            }
+        }
+
+        // 4. 5分钟倒计时逻辑
+        const timerDisplay = document.getElementById('timer-display');
+        const timerToggleBtn = document.getElementById('timer-toggle-btn');
+        const timerResetBtn = document.getElementById('timer-reset-btn');
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerUI() {
+            timerDisplay.textContent = formatTime(state.timerSeconds);
+            if (state.timerSeconds === 0) {
+                timerToggleBtn.textContent = '已完成';
+                timerToggleBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'bg-amber-500', 'hover:bg-amber-600');
+                timerToggleBtn.classList.add('bg-emerald-600');
+            } else if (state.timerRunning) {
+                timerToggleBtn.textContent = '暂停';
+                timerToggleBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'bg-emerald-600');
+                timerToggleBtn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+            } else {
+                timerToggleBtn.textContent = '开始';
+                timerToggleBtn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'bg-emerald-600');
+                timerToggleBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+            }
+        }
+
+        timerToggleBtn.addEventListener('click', () => {
+            if (state.timerSeconds === 0) {
+                state.timerSeconds = 300;
+            }
+            if (state.timerRunning) {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+            } else {
+                state.timerRunning = true;
+                state.timerInterval = setInterval(() => {
+                    if (state.timerSeconds > 0) {
+                        state.timerSeconds--;
+                        updateTimerUI();
+                    } else {
+                        clearInterval(state.timerInterval);
+                        state.timerRunning = false;
+                        updateTimerUI();
+                        showToast('🎉 今日 5 分钟 AI 扫盲打卡完成！');
+                    }
+                }, 1000);
+            }
+            updateTimerUI();
+        });
+
+        timerResetBtn.addEventListener('click', () => {
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+            state.timerSeconds = 300;
+            updateTimerUI();
+        });
+
+        // 5. 更新顶部总进度条
+        function updateProgressUI() {
+            const count = state.masteredIds.size;
+            const total = WORD_BANK.length;
+            const pct = Math.round((count / total) * 100);
+            document.getElementById('progress-text').innerHTML =
+                `已混个脸熟 <strong class="text-emerald-600 font-bold text-sm">${count}</strong> / ${total}`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // 切换“已混熟”状态
+        function toggleMastered(id) {
+            if (state.masteredIds.has(id)) {
+                state.masteredIds.delete(id);
+            } else {
+                state.masteredIds.add(id);
+                if (state.masteredIds.size === WORD_BANK.length) {
+                    showToast('🎉 太棒了！10 个词你全部混熟啦！');
+                }
+            }
+            saveProgress();
+            updateProgressUI();
+            render();
+        }
+
+        // 分类标签配色
+        function getCategoryBadgeClass(category) {
+            if (category === 'AI大模型名字') {
+                return 'bg-purple-50 text-purple-700 border-purple-200/70';
+            }
+            return 'bg-indigo-50 text-indigo-700 border-indigo-200/70';
+        }
+
+        // 6. 渲染单张聚焦卡片
+        function renderFocusCard() {
+            const words = getFilteredWords();
+            if (state.currentIndex >= words.length) state.currentIndex = 0;
+            if (state.currentIndex < 0) state.currentIndex = words.length - 1;
+
+            const item = words[state.currentIndex];
+            const isMastered = state.masteredIds.has(item.id);
+            const container = document.getElementById('focus-card-container');
+
+            container.innerHTML = `
+                <article class="bg-white rounded-3xl p-6 sm:p-9 card-shadow border border-slate-100 animate-fade-in">
+                    <!-- 卡片顶部：分类标签 + 序号 -->
+                    <div class="flex items-center justify-between gap-2 mb-6">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${getCategoryBadgeClass(item.category)}">
+                            ${item.category}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            ${isMastered ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                已混熟
+                            </span>` : ''}
+                            <span class="text-xs font-mono font-semibold text-slate-400">
+                                ${state.currentIndex + 1} / ${words.length}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 超大号英文单词 + 音标 + 谐音 -->
+                    <div class="text-center my-4 sm:my-6">
+                        <h2 class="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight break-words select-all">
+                            ${item.word}
+                        </h2>
+                        <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5 text-sm sm:text-base">
+                            <span class="font-mono text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
+                                ${item.phonetic}
+                            </span>
+                            <span class="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50/90 border border-indigo-100 px-3 py-1 rounded-xl font-medium">
+                                <span class="text-xs text-indigo-400">谐音</span>
+                                ${item.homophone}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 两个发音按钮 -->
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4 my-7 max-w-md mx-auto">
+                        <button id="btn-speak-normal" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-indigo-600 text-white font-semibold text-sm sm:text-base hover:bg-indigo-700 active:scale-[0.98] transition shadow-sm cursor-pointer">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"></path>
+                            </svg>
+                            正常读
+                        </button>
+                        <button id="btn-speak-slow" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-sm sm:text-base hover:bg-indigo-100 active:scale-[0.98] transition cursor-pointer">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            慢速跟读
+                        </button>
+                    </div>
+
+                    <!-- 中文解释与日常场景 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-100 space-y-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">大白话解释</span>
+                            </div>
+                            <p class="text-lg sm:text-xl font-bold text-slate-800">${item.shortMeaning}</p>
+                            <p class="text-sm sm:text-base text-slate-600 mt-1 leading-relaxed">${item.explain}</p>
+                        </div>
+                        <div class="pt-3.5 border-t border-slate-200/70">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">常见场景</span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-700 font-medium">${item.example}</p>
+                        </div>
+                    </div>
+
+                    <!-- 底部操作按钮 -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 mt-7">
+                        <button id="btn-prev" class="flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm sm:text-base hover:bg-slate-200 active:scale-[0.98] transition cursor-pointer">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                            上一个
+                        </button>
+                        <button id="btn-master" class="flex items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl font-semibold text-sm sm:text-base active:scale-[0.98] transition cursor-pointer ${
+                            isMastered
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+                            : 'bg-white text-emerald-700 border-2 border-emerald-500 hover:bg-emerald-50'
+                        }">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                            <span class="truncate">${isMastered ? '已混熟' : '标记已混熟'}</span>
+                        </button>
+                        <button id="btn-next" class="flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm sm:text-base hover:bg-slate-200 active:scale-[0.98] transition cursor-pointer">
+                            下一个
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                        </button>
+                    </div>
+                </article>
+            `;
+
+            // 绑定按钮事件
+            document.getElementById('btn-speak-normal').addEventListener('click', function () {
+                speakWord(item.word, 0.95, this);
+            });
+            document.getElementById('btn-speak-slow').addEventListener('click', function () {
+                speakWord(item.word, 0.65, this);
+            });
+            document.getElementById('btn-prev').addEventListener('click', () => {
+                state.currentIndex = (state.currentIndex - 1 + words.length) % words.length;
+                renderFocusCard();
+            });
+            document.getElementById('btn-next').addEventListener('click', () => {
+                state.currentIndex = (state.currentIndex + 1) % words.length;
+                renderFocusCard();
+            });
+            document.getElementById('btn-master').addEventListener('click', () => {
+                toggleMastered(item.id);
+            });
+        }
+
+        // 7. 渲染全部列表卡片
+        function renderListCards() {
+            const words = getFilteredWords();
+            const container = document.getElementById('list-view');
+            container.innerHTML = words.map((item) => {
+                const isMastered = state.masteredIds.has(item.id);
+                return `
+                <article class="bg-white rounded-3xl p-5 sm:p-6 card-shadow card-shadow-hover border ${isMastered ? 'border-emerald-200' : 'border-slate-100'} flex flex-col justify-between transition animate-fade-in">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getCategoryBadgeClass(item.category)}">
+                                ${item.category}
+                            </span>
+                            <button data-toggle-id="${item.id}" class="list-master-btn inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                                isMastered
+                                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                            }">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                ${isMastered ? '已混熟' : '标记已混熟'}
+                            </button>
+                        </div>
+
+                        <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">${item.word}</h3>
+                        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                            <span class="font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg">${item.phonetic}</span>
+                            <span class="text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg font-medium">谐音：${item.homophone}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2 mt-4">
+                            <button data-word="${item.word}" data-rate="0.95" class="list-speak-btn flex-1 py-2 px-3 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 active:scale-95 transition cursor-pointer">
+                                🔊 正常读
+                            </button>
+                            <button data-word="${item.word}" data-rate="0.65" class="list-speak-btn flex-1 py-2 px-3 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold hover:bg-indigo-100 active:scale-95 transition cursor-pointer">
+                                🐢 慢速跟读
+                            </button>
+                        </div>
+
+                        <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2">
+                            <p class="text-base font-bold text-slate-800">${item.shortMeaning}</p>
+                            <p class="text-sm text-slate-600 leading-relaxed">${item.explain}</p>
+                            <p class="text-xs sm:text-sm text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${item.example}</p>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            // 绑定列表按钮事件
+            container.querySelectorAll('.list-speak-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    speakWord(this.dataset.word, parseFloat(this.dataset.rate), this);
+                });
+            });
+            container.querySelectorAll('.list-master-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    toggleMastered(parseInt(this.dataset.toggleId, 10));
+                });
+            });
+        }
+
+        // 8. 统一渲染入口
+        function render() {
+            const focusView = document.getElementById('focus-view');
+            const listView = document.getElementById('list-view');
+            const modeFocusBtn = document.getElementById('mode-focus-btn');
+            const modeListBtn = document.getElementById('mode-list-btn');
+
+            if (state.mode === 'focus') {
+                focusView.classList.remove('hidden');
+                listView.classList.add('hidden');
+                modeFocusBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white';
+                modeListBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+                renderFocusCard();
+            } else {
+                focusView.classList.add('hidden');
+                listView.classList.remove('hidden');
+                modeListBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white';
+                modeFocusBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+                renderListCards();
+            }
+        }
+
+        // 9. 筛选、模式切换、清空进度事件绑定
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                state.filter = this.dataset.filter;
+                state.currentIndex = 0;
+
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = 'filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+                });
+                this.className = 'filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-white text-indigo-700 shadow-sm';
+
+                render();
+            });
+        });
+
+        document.getElementById('mode-focus-btn').addEventListener('click', () => {
+            state.mode = 'focus';
+            render();
+        });
+
+        document.getElementById('mode-list-btn').addEventListener('click', () => {
+            state.mode = 'list';
+            render();
+        });
+
+        document.getElementById('reset-progress-btn').addEventListener('click', () => {
+            if (state.masteredIds.size === 0) {
+                showToast('目前还没有已标记的进度哦');
+                return;
+            }
+            state.masteredIds.clear();
+            saveProgress();
+            updateProgressUI();
+            render();
+            showToast('已清空今日学习进度');
+        });
+
+        // 10. 键盘快捷键（左右方向键切换，空格键正常读音）
+        window.addEventListener('keydown', (e) => {
+            if (state.mode !== 'focus') return;
+            // 避免在按钮聚焦时重复触发空格
+            const words = getFilteredWords();
+            if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                state.currentIndex = (state.currentIndex - 1 + words.length) % words.length;
+                renderFocusCard();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                state.currentIndex = (state.currentIndex + 1) % words.length;
+                renderFocusCard();
+            } else if (e.code === 'Space') {
+                e.preventDefault();
+                const currentWord = words[state.currentIndex];
+                const normalBtn = document.getElementById('btn-speak-normal');
+                speakWord(currentWord.word, 0.95, normalBtn);
+            }
+        });
+
+        // 初始化
+        loadProgress();
+        updateProgressUI();
+        updateTimerUI();
+        render();
+    </script>
+</body>
+</html>
