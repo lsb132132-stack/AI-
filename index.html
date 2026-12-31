@@ -1,742 +1,263 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>5分钟 AI 扫盲点读卡（第 1 天）</title>
-    <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts: Inter & Noto Sans SC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* 自定义细节动画与护眼滚动条 */
-        body {
-            background-color: #f4f6f9;
-            color: #1e293b;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .card-shadow {
-            box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
-        }
-        .card-shadow-hover:hover {
-            box-shadow: 0 14px 36px -5px rgba(79, 70, 229, 0.12), 0 6px 16px -2px rgba(15, 23, 42, 0.06);
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            70% { transform: scale(1.06); opacity: 0; }
-            100% { transform: scale(1.06); opacity: 0; }
-        }
-        .speaking-active {
-            position: relative;
-        }
-        .speaking-active::after {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: 1rem;
-            border: 2px solid #4f46e5;
-            animation: pulse-ring 1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5分钟 AI 扫盲点读卡（200词完整版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #f3f6fb; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .card-shadow { box-shadow: 0 10px 30px -10px rgba(30, 41, 59, 0.1); }
+    .speaking-normal { animation: pulseBlue 1s infinite; }
+    .speaking-slow { animation: pulseAmber 1.2s infinite; }
+    @keyframes pulseBlue { 0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.45); } 50% { box-shadow: 0 0 0 8px rgba(59,130,246,0); } }
+    @keyframes pulseAmber { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.5); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
-
-    <!-- 顶部导航与控制台 -->
-    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-        <div class="max-w-4xl mx-auto px-4 py-3.5 sm:px-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <!-- 标题 -->
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
-                            5分钟 AI 扫盲点读卡 <span class="text-indigo-600 text-sm sm:text-base font-semibold ml-1">（第 1 天）</span>
-                        </h1>
-                        <p class="text-xs text-slate-500">零基础专用 · 听一听、混个脸熟就行</p>
-                    </div>
-                </div>
-
-                <!-- 5分钟倒计时器 -->
-                <div class="flex items-center justify-between sm:justify-end gap-2 bg-slate-100/90 p-1.5 pl-3.5 rounded-2xl border border-slate-200/70">
-                    <div class="flex items-center gap-2 mr-1">
-                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        <span id="timer-display" class="font-mono text-base sm:text-lg font-bold text-slate-800 tracking-wider">05:00</span>
-                    </div>
-                    <div class="flex items-center gap-1">
-                        <button id="timer-toggle-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 transition cursor-pointer">
-                            开始
-                        </button>
-                        <button id="timer-reset-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 active:scale-95 transition cursor-pointer" title="重置为5分钟">
-                            重置
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 进度条 -->
-            <div class="mt-3.5">
-                <div class="flex items-center justify-between text-xs font-medium mb-1.5">
-                    <span id="progress-text" class="text-slate-600">已混个脸熟 <strong class="text-emerald-600 font-bold text-sm">0</strong> / 10</span>
-                    <button id="reset-progress-btn" class="text-slate-400 hover:text-slate-600 underline decoration-slate-300 underline-offset-2 transition cursor-pointer">
-                        清空进度
-                    </button>
-                </div>
-                <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-                    <div id="progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
-                </div>
-            </div>
+<body class="min-h-screen pb-16">
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-extrabold text-slate-900">🎧 5分钟 AI 扫盲点读卡</h1>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">200词完整版</span>
         </div>
-    </header>
+        <p id="todayDateText" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
 
-    <!-- 主内容区 -->
-    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 sm:px-6 sm:py-7 flex flex-col">
-
-        <!-- 浏览器语音不支持提示（默认隐藏） -->
-        <div id="speech-warning" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-2.5">
-            <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"></path>
-            </svg>
-            <div>
-                <p class="font-semibold">当前浏览器不支持语音朗读</p>
-                <p class="text-xs text-amber-700 mt-0.5">你可以先参考卡片上的中文谐音和音标来跟读，或换用新版 Chrome、Edge、Safari 浏览器打开本页面体验点击发音。</p>
-            </div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-3 py-1.5">
+          <span id="timerDisplay" class="font-mono font-bold text-sm text-slate-800">05:00</span>
+          <button id="timerToggleBtn" onclick="toggleTimer()" class="text-xs font-semibold text-blue-600 hover:text-blue-800">开始</button>
+          <button onclick="resetTimer()" class="text-xs text-slate-400 hover:text-slate-600 ml-1">重置</button>
         </div>
-
-        <!-- 筛选与模式切换栏 -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <!-- 分类筛选 -->
-            <div id="filter-tabs" class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl overflow-x-auto">
-                <button data-filter="all" class="filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-white text-indigo-700 shadow-sm">
-                    全部 <span class="text-xs opacity-75 ml-0.5">(10)</span>
-                </button>
-                <button data-filter="高频工具词" class="filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
-                    高频工具词 <span class="text-xs opacity-75 ml-0.5">(6)</span>
-                </button>
-                <button data-filter="AI大模型名字" class="filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
-                    AI大模型名字 <span class="text-xs opacity-75 ml-0.5">(4)</span>
-                </button>
-            </div>
-
-            <!-- 视图模式切换 -->
-            <div class="flex items-center gap-1 bg-white p-1 rounded-2xl border border-slate-200/80 self-start sm:self-auto shadow-sm">
-                <button id="mode-focus-btn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white">
-                    单张聚焦点读
-                </button>
-                <button id="mode-list-btn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
-                    全部列表
-                </button>
-            </div>
-        </div>
-
-        <!-- 视图1：单张聚焦点读模式 -->
-        <section id="focus-view" class="flex-1 flex flex-col">
-            <div id="focus-card-container" class="w-full max-w-2xl mx-auto">
-                <!-- 动态渲染单张卡片 -->
-            </div>
-
-            <!-- 快捷键提示 -->
-            <div class="hidden sm:flex items-center justify-center gap-5 mt-5 text-xs text-slate-400">
-                <span class="flex items-center gap-1.5"><kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-slate-500 font-mono shadow-sm">←</kbd> <kbd class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-slate-500 font-mono shadow-sm">→</kbd> 切换卡片</span>
-                <span class="flex items-center gap-1.5"><kbd class="px-2.5 py-0.5 bg-white border border-slate-200 rounded-md text-slate-500 font-mono shadow-sm">空格</kbd> 正常读音</span>
-            </div>
-        </section>
-
-        <!-- 视图2：全部列表模式 -->
-        <section id="list-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            <!-- 动态渲染全部卡片 -->
-        </section>
-
-    </main>
-
-    <!-- 轻提示 Toast -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900/90 text-white text-sm font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-300 whitespace-nowrap">
-        提示信息
+        <button onclick="toggleHistoryModal(true)" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl hover:bg-emerald-100">
+          📅 打卡记录 (<span id="streakCount">0</span>)
+        </button>
+      </div>
     </div>
 
-    <script>
-        // 1. 内置 10 个零基础 AI 扫盲词库
-        const WORD_BANK = [
-            {
-                id: 1,
-                category: '高频工具词',
-                word: 'Prompt',
-                phonetic: '/prɑːmpt/',
-                homophone: '普朗普特',
-                shortMeaning: '提示词',
-                explain: '你发给 AI 的那段话或指令。',
-                example: '“这个 Prompt 写得好，AI 出图就准。”'
-            },
-            {
-                id: 2,
-                category: '高频工具词',
-                word: 'Token',
-                phonetic: '/ˈtoʊkən/',
-                homophone: '头肯',
-                shortMeaning: '词元（字数额度）',
-                explain: 'AI 计算字数和收费的单位，你可以当成“字数点券”。',
-                example: '“今天用太猛了，Token 额度快耗光了。”'
-            },
-            {
-                id: 3,
-                category: '高频工具词',
-                word: 'API',
-                phonetic: '/ˌeɪ.piː.ˈaɪ/',
-                homophone: 'A-P-I',
-                shortMeaning: '接口 / 钥匙',
-                explain: '让别的软件自动调用 AI 的“插头”或“通行证”。',
-                example: '“填个 API Key，软件就能连上大模型了。”'
-            },
-            {
-                id: 4,
-                category: '高频工具词',
-                word: 'Agent',
-                phonetic: '/ˈeɪ.dʒənt/',
-                homophone: '诶-真特',
-                shortMeaning: '智能体',
-                explain: '不仅能陪聊，还能自己动手帮你干活的 AI 助理。',
-                example: '“搭个 Agent 每天自动帮我汇总表格。”'
-            },
-            {
-                id: 5,
-                category: '高频工具词',
-                word: 'Context',
-                phonetic: '/ˈkɑːn.tekst/',
-                homophone: '康-泰克斯特',
-                shortMeaning: '上下文',
-                explain: 'AI 的“短期记忆”，它一次能记住你前面说了多少话。',
-                example: '“聊太长了，超出它的 Context 它就忘掉开头了。”'
-            },
-            {
-                id: 6,
-                category: '高频工具词',
-                word: 'Model',
-                phonetic: '/ˈmɑː.dəl/',
-                homophone: '马-豆',
-                shortMeaning: '模型 / 大模型',
-                explain: '背后的那个“AI 大脑”本身。',
-                example: '“换个更聪明的 Model 来写文案。”'
-            },
-            {
-                id: 7,
-                category: 'AI大模型名字',
-                word: 'ChatGPT',
-                phonetic: '/ˌtʃæt.dʒiː.piː.ˈtiː/',
-                homophone: '切特 G-P-T',
-                shortMeaning: 'OpenAI 的聊天大模型',
-                explain: '最早火出圈的全能 AI 聊天助手。',
-                example: '“不会的问题先丢给 ChatGPT 问问。”'
-            },
-            {
-                id: 8,
-                category: 'AI大模型名字',
-                word: 'Claude',
-                phonetic: '/klɔːd/',
-                homophone: '克劳德',
-                shortMeaning: 'Anthropic 的大模型',
-                explain: '以写文章自然、逻辑强、写代码厉害出名的大模型。',
-                example: '“改稿子和写代码，很多人喜欢用 Claude。”'
-            },
-            {
-                id: 9,
-                category: 'AI大模型名字',
-                word: 'Gemini',
-                phonetic: '/ˈdʒem.ɪ.naɪ/',
-                homophone: '杰米奈',
-                shortMeaning: '谷歌（Google）的大模型',
-                explain: '谷歌家的全能 AI，看图、读长视频和文档都很方便。',
-                example: '“我现在就在用 Gemini 学英语。”'
-            },
-            {
-                id: 10,
-                category: 'AI大模型名字',
-                word: 'DeepSeek',
-                phonetic: '/ˈdiːp.siːk/',
-                homophone: '迪普-西克',
-                shortMeaning: '深度求索大模型',
-                explain: '国内超火的开源大模型，中文表达和推理很强。',
-                example: '“用 DeepSeek 帮我想几个短视频标题。”'
-            }
-        ];
+    <!-- Day 切换条 -->
+    <div class="max-w-4xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="dayTabs"></div>
+  </header>
 
-        // 2. 应用状态管理
-        const STORAGE_KEY = 'ai_literacy_day1_mastered';
-        let state = {
-            filter: 'all',        // 'all' | '高频工具词' | 'AI大模型名字'
-            mode: 'focus',        // 'focus' | 'list'
-            currentIndex: 0,      // 当前聚焦模式下在筛选列表中的索引
-            masteredIds: new Set(),
-            // 倒计时状态
-            timerSeconds: 300,
-            timerRunning: false,
-            timerInterval: null
-        };
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-4">
+    <!-- 进度与操作栏 -->
+    <section class="bg-white rounded-2xl p-4 card-shadow flex flex-wrap items-center justify-between gap-3">
+      <div class="flex-1 min-w-[200px]">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+          <span id="dayTitleLabel">Day 1</span>
+          <span id="progressLabel">已掌握 0 / 200</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
 
-        // 读取本地保存的进度
-        function loadProgress() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const arr = JSON.parse(saved);
-                    if (Array.isArray(arr)) {
-                        state.masteredIds = new Set(arr);
-                    }
-                }
-            } catch (e) {
-                console.warn('读取本地进度失败:', e);
-            }
-        }
+      <div class="flex items-center gap-2 flex-wrap">
+        <input id="searchInput" oninput="render()" type="text" placeholder="搜索英文或中文..." class="text-xs border border-slate-200 rounded-xl px-3 py-2 w-36 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <button id="viewModeBtn" onclick="toggleViewMode()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl">切换：单卡聚焦</button>
+        <button id="checkInBtn" onclick="checkInToday()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl">✓ 完成今日打卡</button>
+      </div>
+    </section>
 
-        // 保存进度到本地
-        function saveProgress() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(state.masteredIds)));
-            } catch (e) {
-                console.warn('保存本地进度失败:', e);
-            }
-        }
+    <!-- 发音状态提示 -->
+    <div id="audioStatusBar" class="hidden rounded-xl px-4 py-2 text-xs font-semibold flex items-center justify-between">
+      <span id="audioStatusText"></span>
+      <button onclick="stopAudio()" class="underline">停止朗读</button>
+    </div>
 
-        // 获取当前筛选后的词条
-        function getFilteredWords() {
-            if (state.filter === 'all') return WORD_BANK;
-            return WORD_BANK.filter(item => item.category === state.filter);
-        }
+    <!-- 卡片区域 -->
+    <section id="cardsContainer"></section>
+  </main>
 
-        // 轻提示 Toast
-        let toastTimeout = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            toast.classList.add('opacity-100');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2200);
-        }
+  <!-- 打卡记录弹窗 -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 card-shadow space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-slate-900">📅 我的学习打卡记录</h2>
+        <button onclick="toggleHistoryModal(false)" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-blue-50 rounded-xl p-3">
+          <div id="statMastered" class="text-xl font-extrabold text-blue-600">0</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">已掌握词汇</div>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-3">
+          <div id="statDays" class="text-xl font-extrabold text-emerald-600">0</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">累计打卡天数</div>
+        </div>
+        <div class="bg-amber-50 rounded-xl p-3">
+          <div class="text-xl font-extrabold text-amber-600">200</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">总词库数量</div>
+        </div>
+      </div>
+      <div class="max-h-60 overflow-y-auto space-y-2" id="historyList"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <button onclick="resetAllProgress()" class="text-xs text-rose-500 hover:underline">清空所有记录</button>
+        <button onclick="toggleHistoryModal(false)" class="text-xs font-bold bg-slate-900 text-white px-4 py-2 rounded-xl">知道了</button>
+      </div>
+    </div>
+  </div>
 
-        // 3. 语音朗读功能（Web Speech API）
-        const speechSupported = 'speechSynthesis' in window;
-        if (!speechSupported) {
-            document.getElementById('speech-warning').classList.remove('hidden');
-        }
+  <script>
+    // 200个高频 AI 英文词（包含《超级IP》手册全部核心词 + 全球高频 AI 词）
+    const WORDS = [
+      // Day 1: 先认识 AI（核心基础）
+      { en: "AI", read: "诶-爱", zh: "人工智能", ex: "让电脑像人一样听懂话、看懂图、写东西的技术。" },
+      { en: "LLM", read: "L-L-M（艾欧-艾欧-艾姆）", zh: "大语言模型", ex: "读过海量文字、能和你正常聊天的 AI 大脑。" },
+      { en: "AIGC", read: "A-I-G-C", zh: "生成式 AI 内容", ex: "AI 帮你写出的稿子、画的图、配的音。" },
+      { en: "Generative AI", read: "杰-讷-瑞-提夫 诶-爱", zh: "生成式 AI", ex: "能从无到有“生成”新内容的人工智能。" },
+      { en: "Model", read: "莫-豆", zh: "模型", ex: "具体的 AI 版本，比如快速版、深度思考版。" },
+      { en: "Training", read: "吹-宁", zh: "训练", ex: "AI 公司喂给模型海量资料，让它学会本事。" },
+      { en: "Multimodal", read: "毛-提-莫-豆", zh: "多模态", ex: "同时能看懂文字、图片、声音、视频的 AI。" },
+      { en: "Reasoning", read: "瑞-森-宁", zh: "推理 / 深度思考", ex: "回答前先想一会儿，复杂问题更准。" },
+      { en: "Open Source", read: "欧-喷 索-斯", zh: "开源", ex: "模型公开，谁都能下载到自己电脑上用。" },
+      { en: "Closed Source", read: "克-肉-兹德 索-斯", zh: "闭源", ex: "不公开底层代码，只能用官方提供的产品。" },
 
-        function speakWord(text, rate, btnElement) {
-            if (!speechSupported) {
-                showToast('当前浏览器不支持语音，请参考谐音跟读');
-                return;
-            }
-            try {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'en-US';
-                utterance.rate = rate;
+      // Day 2: 对话核心词（提示词与上下文）
+      { en: "Local", read: "肉-扣", zh: "本地", ex: "AI 装在你自己电脑上运行，很吃显卡配置。" },
+      { en: "Cloud", read: "克-老-德", zh: "云端", ex: "AI 跑在官方服务器上，普通电脑开网页就能用。" },
+      { en: "Prompt", read: "普-朗-普-特", zh: "提示词", ex: "你对 AI 说的话、下的指令，越具体效果越好。" },
+      { en: "Prompt Template", read: "普-朗-普-特 泰姆-普-雷-特", zh: "提示词模板", ex: "写好的、填空就能直接用的提示词。" },
+      { en: "System Prompt", read: "西斯-特姆 普-朗-普-特", zh: "系统提示词 / 角色设定", ex: "提前告诉 AI“你是谁、按什么风格回答”。" },
+      { en: "Context", read: "康-泰克-斯-特", zh: "上下文", ex: "AI 在当前对话里“记得”的所有内容。" },
+      { en: "Context Window", read: "康-泰克-斯-特 温-兜", zh: "上下文窗口", ex: "AI 一次最多能记住多少字，超了会忘前面。" },
+      { en: "Token", read: "偷-啃", zh: "词元", ex: "AI 计算文字量和计费扣额度的基本单位。" },
+      { en: "Hallucination", read: "哈-露-西-内-申", zh: "幻觉（一本正经胡说）", ex: "AI 编造不存在的事实或数据，发前要核实。" },
+      { en: "Regenerate", read: "瑞-杰-讷-瑞-特", zh: "重新生成", ex: "回答不满意，让 AI 再写一版不一样的。" },
 
-                // 尝试优先挑选美式英语女声或自然声音
-                const voices = window.speechSynthesis.getVoices();
-                const enVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
-                if (enVoice) utterance.voice = enVoice;
+      // Day 3: 让 AI 替你干活（Agent 与自动化）
+      { en: "Agent", read: "诶-真-特", zh: "智能体", ex: "能按目标自己找资料、用工具、一步步干活的 AI。" },
+      { en: "Skill", read: "斯-给-欧", zh: "技能", ex: "教会 AI 的一套固定做法，存起来反复用。" },
+      { en: "Workflow", read: "沃-克-夫-肉", zh: "工作流", ex: "把写稿→配音→剪辑→分发串成一条线。" },
+      { en: "Automation", read: "奥-偷-梅-申", zh: "自动化", ex: "让程序按时、按规则自己完成重复动作。" },
+      { en: "Tool Use", read: "图-欧 优-斯", zh: "工具调用", ex: "AI 自己去搜网页、读文件、操作软件。" },
+      { en: "MCP", read: "M-C-P", zh: "模型上下文协议", ex: "让 AI 连接外部软件的通用接口标准。" },
+      { en: "API", read: "A-P-I", zh: "接口", ex: "软件和软件之间互相调用的“连接口”。" },
+      { en: "API Key", read: "A-P-I 奇", zh: "密钥", ex: "调用 API 的密码，绝对不能截图发群里。" },
+      { en: "Knowledge Base", read: "脑-里-支 贝-斯", zh: "知识库", ex: "整理给 AI 参考的专属资料、文章和录音文字。" },
+      { en: "RAG", read: "瑞-格", zh: "检索增强生成", ex: "AI 先翻你的知识库找资料，再结合着回答。" },
 
-                // 视觉反馈动画
-                document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
-                if (btnElement) {
-                    btnElement.classList.add('speaking-active');
-                    utterance.onend = () => btnElement.classList.remove('speaking-active');
-                    utterance.onerror = () => btnElement.classList.remove('speaking-active');
-                }
+      // Day 4: 内容创作与数字人
+      { en: "Fine-tuning", read: "法-因 丢-宁", zh: "微调", ex: "用特定资料把模型再训练一遍，成本较高。" },
+      { en: "Digital Human", read: "迪-支-头 修-闷", zh: "数字人", ex: "用你本人形象做出的分身，喂稿就能说话。" },
+      { en: "Voice Cloning", read: "沃-易-斯 克-肉-宁", zh: "声音克隆", ex: "用你的录音复刻出你的声音来读稿。" },
+      { en: "Lip Sync", read: "利-普 辛-克", zh: "对口型", ex: "让数字人的嘴型和声音完全对上。" },
+      { en: "TTS", read: "T-T-S", zh: "文字转语音", ex: "把写好的文字自动读出来变成声音。" },
+      { en: "ASR", read: "A-S-R", zh: "语音转文字", ex: "把录音或直播自动转成文字逐字稿。" },
+      { en: "Text-to-Image", read: "泰克-斯-特 图 依-米-支", zh: "文生图", ex: "输入一段文字描述，让 AI 画出图片。" },
+      { en: "Image-to-Image", read: "依-米-支 图 依-米-支", zh: "图生图", ex: "给 AI 一张图，让它按要求改成新图。" },
+      { en: "Text-to-Video", read: "泰克-斯-特 图 维-迪-欧", zh: "文生视频", ex: "输入一段文字描述，直接生成视频。" },
+      { en: "Image-to-Video", read: "依-米-支 图 维-迪-欧", zh: "图生视频", ex: "把一张静态图片变成会动的视频画面。" },
 
-                window.speechSynthesis.speak(utterance);
-            } catch (e) {
-                console.warn('语音播放失败:', e);
-                showToast('语音播放遇到一点小问题，请重试');
-            }
-        }
+      // Day 5: 热门 AI 产品与模型名字
+      { en: "Gemini", read: "杰-米-乃", zh: "谷歌 Gemini", ex: "谷歌旗舰多模态大模型，支持超长上下文。" },
+      { en: "Google Antigravity", read: "古-勾 安-提-格-瑞-维-提", zh: "谷歌反重力", ex: "能在电脑上搭工具、建 Agent 干活的软件。" },
+      { en: "ChatGPT", read: "查-特 G-P-T", zh: "OpenAI 聊天助手", ex: "全球最知名的通用 AI 对话工具。" },
+      { en: "Claude", read: "克-劳-德", zh: "Anthropic 模型", ex: "写作自然、写代码极强的大模型。" },
+      { en: "DeepSeek", read: "迪-普 西-克", zh: "深度求索", ex: "国产高性价比开源推理大模型。" },
+      { en: "GPT", read: "G-P-T", zh: "生成式预训练模型", ex: "ChatGPT 背后的底层模型家族名称。" },
+      { en: "Llama", read: "拉-玛", zh: "Meta 开源模型", ex: "Meta 推出的著名开源大模型系列。" },
+      { en: "Midjourney", read: "米-德 杰-尼", zh: "AI 绘画工具", ex: "画面质感极强的文生图代表工具。" },
+      { en: "HeyGen", read: "嘿-真", zh: "数字人视频平台", ex: "制作数字人播报和视频翻译的热门工具。" },
+      { en: "MiniMax", read: "米-尼 麦-克-斯", zh: "语音/大模型平台", ex: "声音克隆自然度和中文能力很强的 AI 平台。" },
 
-        // 4. 5分钟倒计时逻辑
-        const timerDisplay = document.getElementById('timer-display');
-        const timerToggleBtn = document.getElementById('timer-toggle-btn');
-        const timerResetBtn = document.getElementById('timer-reset-btn');
+      // Day 6: IP 运营与账号环境
+      { en: "IP", read: "爱-皮", zh: "个人品牌 / 网络地址", ex: "做内容指个人IP，网络设置指IP地址。" },
+      { en: "IP Address", read: "爱-皮 阿-德-瑞-斯", zh: "IP 地址", ex: "网络上标记你上网位置的一串数字。" },
+      { en: "Proxy", read: "普-朗-克-西", zh: "代理", ex: "用来隔离网络环境或转发流量的通道。" },
+      { en: "Fingerprint", read: "芬-格 普-润-特", zh: "浏览器指纹", ex: "平台用来识别是不是同一台电脑的设备特征。" },
+      { en: "Algorithm", read: "奥-格-瑞-森姆", zh: "算法推荐", ex: "平台按喜好把内容推给可能感兴趣的人。" },
+      { en: "Script", read: "斯-克-瑞-普-特", zh: "脚本 / 口播稿", ex: "拍视频前写好的台词或自动化运行的代码。" },
+      { en: "Dashboard", read: "达-什-波-德", zh: "控制台 / 仪表盘", ex: "看数据、改设置、管额度的可视化后台。" },
+      { en: "Workspace", read: "沃-克 斯-培-斯", zh: "工作台", ex: "把多个工具和步骤放一起操作的界面。" },
+      { en: "Subscription", read: "萨-布 斯-克-瑞-普-申", zh: "订阅会员", ex: "按月付费解锁更强模型和更多额度。" },
+      { en: "Quota", read: "克-窝-塔", zh: "额度 / 用量限制", ex: "每天或每月能调用 AI 多少次的上限。" },
 
-        function formatTime(sec) {
-            const m = String(Math.floor(sec / 60)).padStart(2, '0');
-            const s = String(sec % 60).padStart(2, '0');
-            return `${m}:${s}`;
-        }
+      // Day 7: 模型基础原理（常听到的词）
+      { en: "AGI", read: "A-G-I", zh: "通用人工智能", ex: "理论上像人一样什么都能学会的终极 AI。" },
+      { en: "ANI", read: "A-N-I", zh: "弱人工智能", ex: "只擅长某一项任务的 AI，比如语音识别。" },
+      { en: "ASI", read: "A-S-I", zh: "超级人工智能", ex: "智慧全面超越人类的未来假想 AI。" },
+      { en: "Machine Learning", read: "玛-欣 勒-宁", zh: "机器学习", ex: "让电脑从数据里自己找规律，不用死写规则。" },
+      { en: "Deep Learning", read: "迪-普 勒-宁", zh: "深度学习", ex: "用很多层神经网络学习的进阶机器学习。" },
+      { en: "Neural Network", read: "牛-肉 奈-特-沃-克", zh: "神经网络", ex: "模仿人脑连接方式的计算结构。" },
+      { en: "Transformer", read: "传-斯 佛-默", zh: "Transformer 架构", ex: "现代所有大模型的底层核心架构。" },
+      { en: "Attention", read: "阿-坦-申", zh: "注意力机制", ex: "让 AI 知道一句话里哪个词最关键。" },
+      { en: "Parameter", read: "帕-瑞-米-特", zh: "参数", ex: "模型内部的数值，参数越多通常脑容量越大。" },
+      { en: "Inference", read: "音-夫-瑞-斯", zh: "推理（运行输出）", ex: "你每问一次 AI、它给你出答案的过程。" },
 
-        function updateTimerUI() {
-            timerDisplay.textContent = formatTime(state.timerSeconds);
-            if (state.timerSeconds === 0) {
-                timerToggleBtn.textContent = '已完成';
-                timerToggleBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'bg-amber-500', 'hover:bg-amber-600');
-                timerToggleBtn.classList.add('bg-emerald-600');
-            } else if (state.timerRunning) {
-                timerToggleBtn.textContent = '暂停';
-                timerToggleBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'bg-emerald-600');
-                timerToggleBtn.classList.add('bg-amber-500', 'hover:bg-amber-600');
-            } else {
-                timerToggleBtn.textContent = '开始';
-                timerToggleBtn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'bg-emerald-600');
-                timerToggleBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
-            }
-        }
+      // Day 8: 模型调校与性能
+      { en: "Temperature", read: "泰姆-普-瑞-彻", zh: "温度（随机度）", ex: "越高越有创意，越低越稳重严谨。" },
+      { en: "Top-P", read: "托-普 P", zh: "核采样参数", ex: "和温度一样，控制 AI 选词的范围和发散度。" },
+      { en: "Seed", read: "西-德", zh: "随机种子", ex: "画图或生成视频时用来复现同一画面的编号。" },
+      { en: "Latency", read: "雷-坦-西", zh: "延迟 / 响应速度", ex: "从你按下发送到 AI 开始吐字等待的时间。" },
+      { en: "Throughput", read: "斯-鲁-普-特", zh: "吞吐量", ex: "AI 每秒钟能处理和输出多少个 Token。" },
+      { en: "Benchmark", read: "班-奇-玛-克", zh: "基准测试 / 跑分", ex: "用来对比不同大模型谁更聪明的标准考试。" },
+      { en: "Eval", read: "伊-瓦-欧", zh: "评估 / 评测", ex: "测试 AI 输出结果好不好用、准不准的过程。" },
+      { en: "Pre-training", read: "普-瑞 吹-宁", zh: "预训练", ex: "大模型读海量网页打基础的第一阶段。" },
+      { en: "Post-training", read: "波-斯-特 吹-宁", zh: "后训练", ex: "教模型听懂指令、学会聊天和守规矩。" },
+      { en: "RLHF", read: "R-L-H-F", zh: "人类反馈强化学习", ex: "让人给 AI 回答打分，教它越说越像人。" },
 
-        timerToggleBtn.addEventListener('click', () => {
-            if (state.timerSeconds === 0) {
-                state.timerSeconds = 300;
-            }
-            if (state.timerRunning) {
-                clearInterval(state.timerInterval);
-                state.timerRunning = false;
-            } else {
-                state.timerRunning = true;
-                state.timerInterval = setInterval(() => {
-                    if (state.timerSeconds > 0) {
-                        state.timerSeconds--;
-                        updateTimerUI();
-                    } else {
-                        clearInterval(state.timerInterval);
-                        state.timerRunning = false;
-                        updateTimerUI();
-                        showToast('🎉 今日 5 分钟 AI 扫盲打卡完成！');
-                    }
-                }, 1000);
-            }
-            updateTimerUI();
-        });
+      // Day 9: 提示词工程进阶
+      { en: "Prompt Engineering", read: "普-朗-普-特 恩-支-尼-宁", zh: "提示词工程", ex: "研究怎么提问才能让 AI 干得最好的技术。" },
+      { en: "Zero-shot", read: "瑞-肉 肖-特", zh: "零样本提示", ex: "不给例子，直接让 AI 完成任务。" },
+      { en: "Few-shot", read: "夫-优 肖-特", zh: "少样本提示", ex: "先给 1～3 个好例子，再让 AI 照着写。" },
+      { en: "Chain of Thought", read: "切-因 欧-夫 索-特", zh: "思维链（CoT）", ex: "让 AI“一步步想清楚再回答”。" },
+      { en: "Role-play", read: "肉-欧 普-雷", zh: "角色扮演", ex: "让 AI 假装成资深编辑或心理咨询师。" },
+      { en: "Output Format", read: "奥-特-普-特 佛-迈-特", zh: "输出格式", ex: "规定 AI 用表格、清单还是 JSON 输出。" },
+      { en: "Constraint", read: "康-斯-传-特", zh: "约束条件", ex: "给 AI 定规矩，比如“不超过 500 字”。" },
+      { en: "Iteration", read: "伊-特-瑞-申", zh: "迭代", ex: "根据 AI 的初稿不断追问、一版版改好。" },
+      { en: "Prompt Injection", read: "普-朗-普-特 音-杰-克-申", zh: "提示词注入", ex: "恶意藏在文字里的指令，企图骗过 AI。" },
+      { en: "Context Engineering", read: "康-泰克-斯-特 恩-支-尼-宁", zh: "上下文工程", ex: "系统地给 AI 喂背景资料和记忆。" },
 
-        timerResetBtn.addEventListener('click', () => {
-            clearInterval(state.timerInterval);
-            state.timerRunning = false;
-            state.timerSeconds = 300;
-            updateTimerUI();
-        });
+      // Day 10: 知识库与搜索底层
+      { en: "Embedding", read: "音-白-丁", zh: "词嵌入 / 向量化", ex: "把文字变成数字坐标，方便 AI 算意思近不近。" },
+      { en: "Vector Database", read: "维-克-特 德-塔-贝-斯", zh: "向量数据库", ex: "专门存 AI 知识库数字坐标的仓库。" },
+      { en: "Chunking", read: "昌-金", zh: "文档切块", ex: "把长书切成一小段一小段，方便 AI 检索。" },
+      { en: "Semantic Search", read: "西-曼-提-克 瑟-奇", zh: "语义搜索", ex: "按“意思相近”搜，而不是死板找同字。" },
+      { en: "Retrieval", read: "瑞-吹-欧", zh: "检索", ex: "从海量资料里把最相关的几段捞出来。" },
+      { en: "Reranking", read: "瑞-软-金", zh: "重排序", ex: "把捞出来的资料按重要程度再排一次队。" },
+      { en: "Grounding", read: "格-朗-丁", zh: "事实锚定", ex: "强迫 AI 必须依据真实资料回答，不许瞎编。" },
+      { en: "Citation", read: "赛-特-申", zh: "引用来源", ex: "AI 标注这句话是从哪份文件抄来的。" },
+      { en: "Memory", read: "梅-默-瑞", zh: "记忆", ex: "AI 跨对话记住你的偏好和身份信息。" },
+      { en: "Indexing", read: "音-代-克-辛", zh: "建索引", ex: "给知识库贴标签目录，找东西更快。" },
 
-        // 5. 更新顶部总进度条
-        function updateProgressUI() {
-            const count = state.masteredIds.size;
-            const total = WORD_BANK.length;
-            const pct = Math.round((count / total) * 100);
-            document.getElementById('progress-text').innerHTML =
-                `已混个脸熟 <strong class="text-emerald-600 font-bold text-sm">${count}</strong> / ${total}`;
-            document.getElementById('progress-bar').style.width = `${pct}%`;
-        }
+      // Day 11: 模型大小、压缩与速度
+      { en: "Foundation Model", read: "房-德-申 莫-豆", zh: "基础大模型", ex: "什么都会一点、可再改造的通用底座模型。" },
+      { en: "SLM", read: "S-L-M", zh: "小语言模型", ex: "体积小、速度极快、省钱的小模型。" },
+      { en: "Distillation", read: "迪-斯-提-雷-申", zh: "模型蒸馏", ex: "用大模型当老师，教出一个聪明的小模型。" },
+      { en: "Quantization", read: "宽-提-泽-申", zh: "量化", ex: "把模型体积压小，让普通电脑也能跑得动。" },
+      { en: "MoE", read: "M-o-E", zh: "混合专家架构", ex: "按问题只叫醒其中几个“专家”来干活，更省算力。" },
+      { en: "Multithreading", read: "毛-提 斯-瑞-丁", zh: "多线程 / 并发", ex: "同时干好几件事，效率翻倍。" },
+      { en: "Streaming", read: "斯-吹-明", zh: "流式输出", ex: "像打字机一样边想边吐字，不用等全写完。" },
+      { en: "Batch", read: "白-奇", zh: "批处理", ex: "一次性扔给 AI 一百条任务让它批量跑。" },
+      { en: "Cache", read: "开-什", zh: "缓存", ex: "把常读的资料暂存下来，下次更省钱更快。" },
+      { en: "Token Limit", read: "偷-啃 利-米-特", zh: "字数/词元上限", ex: "单次对话或输出允许的最大 Token 数量。" },
 
-        // 切换“已混熟”状态
-        function toggleMastered(id) {
-            if (state.masteredIds.has(id)) {
-                state.masteredIds.delete(id);
-            } else {
-                state.masteredIds.add(id);
-                if (state.masteredIds.size === WORD_BANK.length) {
-                    showToast('🎉 太棒了！10 个词你全部混熟啦！');
-                }
-            }
-            saveProgress();
-            updateProgressUI();
-            render();
-        }
+      // Day 12: 智能体与工具生态
+      { en: "Multi-Agent", read: "毛-提 诶-真-特", zh: "多智能体协作", ex: "好几个 AI 分工合作，有的写稿有的审稿。" },
+      { en: "Function Calling", read: "芳-克-申 考-宁", zh: "函数调用", ex: "AI 触发某个固定代码动作去办事。" },
+      { en: "Plugin", read: "普-拉-格-音", zh: "插件", ex: "给 AI 装上的小外挂，扩展新功能。" },
+      { en: "Extension", read: "艾-克-斯-坦-申", zh: "浏览器扩展", ex: "装在 ego 或 Chrome 右上角的小工具。" },
+      { en: "Copilot", read: "口-派-洛-特", zh: "副驾驶", ex: "陪在你旁边随时帮你打下手的 AI 助手。" },
+      { en: "Autopilot", read: "奥-偷-派-洛-特", zh: "自动驾驶", ex: "不用人盯着，AI 自己全程接管跑完。" },
+      { en: "Human-in-the-loop", read: "修-闷 音 泽 露-普", zh: "人在回路中", ex: "关键步骤必须由人点“确认”，AI 才继续。" },
+      { en: "Orchestration", read: "奥-克-斯-特-瑞-申", zh: "任务编排", ex: "像指挥家一样调度多个 AI 和软件按顺序干活。" },
+      { en: "Trigger", read: "吹-格", zh: "触发器", ex: "满足某个条件（比如早上8点）就自动开机干活。" },
+      { en: "Webhook", read: "外-布 虎-克", zh: "网络钩子", ex: "A 软件干完活立刻发通知叫醒 B 软件。" },
 
-        // 分类标签配色
-        function getCategoryBadgeClass(category) {
-            if (category === 'AI大模型名字') {
-                return 'bg-purple-50 text-purple-700 border-purple-200/70';
-            }
-            return 'bg-indigo-50 text-indigo-700 border-indigo-200/70';
-        }
-
-        // 6. 渲染单张聚焦卡片
-        function renderFocusCard() {
-            const words = getFilteredWords();
-            if (state.currentIndex >= words.length) state.currentIndex = 0;
-            if (state.currentIndex < 0) state.currentIndex = words.length - 1;
-
-            const item = words[state.currentIndex];
-            const isMastered = state.masteredIds.has(item.id);
-            const container = document.getElementById('focus-card-container');
-
-            container.innerHTML = `
-                <article class="bg-white rounded-3xl p-6 sm:p-9 card-shadow border border-slate-100 animate-fade-in">
-                    <!-- 卡片顶部：分类标签 + 序号 -->
-                    <div class="flex items-center justify-between gap-2 mb-6">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${getCategoryBadgeClass(item.category)}">
-                            ${item.category}
-                        </span>
-                        <div class="flex items-center gap-2">
-                            ${isMastered ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                已混熟
-                            </span>` : ''}
-                            <span class="text-xs font-mono font-semibold text-slate-400">
-                                ${state.currentIndex + 1} / ${words.length}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 超大号英文单词 + 音标 + 谐音 -->
-                    <div class="text-center my-4 sm:my-6">
-                        <h2 class="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight break-words select-all">
-                            ${item.word}
-                        </h2>
-                        <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5 text-sm sm:text-base">
-                            <span class="font-mono text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
-                                ${item.phonetic}
-                            </span>
-                            <span class="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50/90 border border-indigo-100 px-3 py-1 rounded-xl font-medium">
-                                <span class="text-xs text-indigo-400">谐音</span>
-                                ${item.homophone}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 两个发音按钮 -->
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4 my-7 max-w-md mx-auto">
-                        <button id="btn-speak-normal" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-indigo-600 text-white font-semibold text-sm sm:text-base hover:bg-indigo-700 active:scale-[0.98] transition shadow-sm cursor-pointer">
-                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"></path>
-                            </svg>
-                            正常读
-                        </button>
-                        <button id="btn-speak-slow" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-sm sm:text-base hover:bg-indigo-100 active:scale-[0.98] transition cursor-pointer">
-                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            慢速跟读
-                        </button>
-                    </div>
-
-                    <!-- 中文解释与日常场景 -->
-                    <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-100 space-y-4">
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
-                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">大白话解释</span>
-                            </div>
-                            <p class="text-lg sm:text-xl font-bold text-slate-800">${item.shortMeaning}</p>
-                            <p class="text-sm sm:text-base text-slate-600 mt-1 leading-relaxed">${item.explain}</p>
-                        </div>
-                        <div class="pt-3.5 border-t border-slate-200/70">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
-                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">常见场景</span>
-                            </div>
-                            <p class="text-sm sm:text-base text-slate-700 font-medium">${item.example}</p>
-                        </div>
-                    </div>
-
-                    <!-- 底部操作按钮 -->
-                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 mt-7">
-                        <button id="btn-prev" class="flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm sm:text-base hover:bg-slate-200 active:scale-[0.98] transition cursor-pointer">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                            上一个
-                        </button>
-                        <button id="btn-master" class="flex items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl font-semibold text-sm sm:text-base active:scale-[0.98] transition cursor-pointer ${
-                            isMastered
-                            ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
-                            : 'bg-white text-emerald-700 border-2 border-emerald-500 hover:bg-emerald-50'
-                        }">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                            <span class="truncate">${isMastered ? '已混熟' : '标记已混熟'}</span>
-                        </button>
-                        <button id="btn-next" class="flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm sm:text-base hover:bg-slate-200 active:scale-[0.98] transition cursor-pointer">
-                            下一个
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                        </button>
-                    </div>
-                </article>
-            `;
-
-            // 绑定按钮事件
-            document.getElementById('btn-speak-normal').addEventListener('click', function () {
-                speakWord(item.word, 0.95, this);
-            });
-            document.getElementById('btn-speak-slow').addEventListener('click', function () {
-                speakWord(item.word, 0.65, this);
-            });
-            document.getElementById('btn-prev').addEventListener('click', () => {
-                state.currentIndex = (state.currentIndex - 1 + words.length) % words.length;
-                renderFocusCard();
-            });
-            document.getElementById('btn-next').addEventListener('click', () => {
-                state.currentIndex = (state.currentIndex + 1) % words.length;
-                renderFocusCard();
-            });
-            document.getElementById('btn-master').addEventListener('click', () => {
-                toggleMastered(item.id);
-            });
-        }
-
-        // 7. 渲染全部列表卡片
-        function renderListCards() {
-            const words = getFilteredWords();
-            const container = document.getElementById('list-view');
-            container.innerHTML = words.map((item) => {
-                const isMastered = state.masteredIds.has(item.id);
-                return `
-                <article class="bg-white rounded-3xl p-5 sm:p-6 card-shadow card-shadow-hover border ${isMastered ? 'border-emerald-200' : 'border-slate-100'} flex flex-col justify-between transition animate-fade-in">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getCategoryBadgeClass(item.category)}">
-                                ${item.category}
-                            </span>
-                            <button data-toggle-id="${item.id}" class="list-master-btn inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                                isMastered
-                                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
-                            }">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                ${isMastered ? '已混熟' : '标记已混熟'}
-                            </button>
-                        </div>
-
-                        <h3 class="text-3xl font-extrabold text-slate-900 tracking-tight">${item.word}</h3>
-                        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                            <span class="font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg">${item.phonetic}</span>
-                            <span class="text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg font-medium">谐音：${item.homophone}</span>
-                        </div>
-
-                        <div class="flex items-center gap-2 mt-4">
-                            <button data-word="${item.word}" data-rate="0.95" class="list-speak-btn flex-1 py-2 px-3 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 active:scale-95 transition cursor-pointer">
-                                🔊 正常读
-                            </button>
-                            <button data-word="${item.word}" data-rate="0.65" class="list-speak-btn flex-1 py-2 px-3 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold hover:bg-indigo-100 active:scale-95 transition cursor-pointer">
-                                🐢 慢速跟读
-                            </button>
-                        </div>
-
-                        <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2">
-                            <p class="text-base font-bold text-slate-800">${item.shortMeaning}</p>
-                            <p class="text-sm text-slate-600 leading-relaxed">${item.explain}</p>
-                            <p class="text-xs sm:text-sm text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${item.example}</p>
-                        </div>
-                    </div>
-                </article>
-                `;
-            }).join('');
-
-            // 绑定列表按钮事件
-            container.querySelectorAll('.list-speak-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    speakWord(this.dataset.word, parseFloat(this.dataset.rate), this);
-                });
-            });
-            container.querySelectorAll('.list-master-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    toggleMastered(parseInt(this.dataset.toggleId, 10));
-                });
-            });
-        }
-
-        // 8. 统一渲染入口
-        function render() {
-            const focusView = document.getElementById('focus-view');
-            const listView = document.getElementById('list-view');
-            const modeFocusBtn = document.getElementById('mode-focus-btn');
-            const modeListBtn = document.getElementById('mode-list-btn');
-
-            if (state.mode === 'focus') {
-                focusView.classList.remove('hidden');
-                listView.classList.add('hidden');
-                modeFocusBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white';
-                modeListBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100';
-                renderFocusCard();
-            } else {
-                focusView.classList.add('hidden');
-                listView.classList.remove('hidden');
-                modeListBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white';
-                modeFocusBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100';
-                renderListCards();
-            }
-        }
-
-        // 9. 筛选、模式切换、清空进度事件绑定
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                state.filter = this.dataset.filter;
-                state.currentIndex = 0;
-
-                document.querySelectorAll('.filter-btn').forEach(b => {
-                    b.className = 'filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
-                });
-                this.className = 'filter-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer bg-white text-indigo-700 shadow-sm';
-
-                render();
-            });
-        });
-
-        document.getElementById('mode-focus-btn').addEventListener('click', () => {
-            state.mode = 'focus';
-            render();
-        });
-
-        document.getElementById('mode-list-btn').addEventListener('click', () => {
-            state.mode = 'list';
-            render();
-        });
-
-        document.getElementById('reset-progress-btn').addEventListener('click', () => {
-            if (state.masteredIds.size === 0) {
-                showToast('目前还没有已标记的进度哦');
-                return;
-            }
-            state.masteredIds.clear();
-            saveProgress();
-            updateProgressUI();
-            render();
-            showToast('已清空今日学习进度');
-        });
-
-        // 10. 键盘快捷键（左右方向键切换，空格键正常读音）
-        window.addEventListener('keydown', (e) => {
-            if (state.mode !== 'focus') return;
-            // 避免在按钮聚焦时重复触发空格
-            const words = getFilteredWords();
-            if (e.code === 'ArrowLeft') {
-                e.preventDefault();
-                state.currentIndex = (state.currentIndex - 1 + words.length) % words.length;
-                renderFocusCard();
-            } else if (e.code === 'ArrowRight') {
-                e.preventDefault();
-                state.currentIndex = (state.currentIndex + 1) % words.length;
-                renderFocusCard();
-            } else if (e.code === 'Space') {
-                e.preventDefault();
-                const currentWord = words[state.currentIndex];
-                const normalBtn = document.getElementById('btn-speak-normal');
-                speakWord(currentWord.word, 0.95, normalBtn);
-            }
-        });
-
-        // 初始化
-        loadProgress();
-        updateProgressUI();
-        updateTimerUI();
-        render();
-    </script>
-</body>
-</html>
+      // Day 13: 编程与开发高频词
+      { en: "Vibe Coding", read: "歪-布 口-丁", zh: "氛围编程", ex: "不用懂代码，全靠对 AI 说需求就把软件做出来。" },
+      { en: "IDE", read: "I-D-E", zh: "代码编辑器", ex: "程序员写代码和跑 AI 编程助手的软件。" },
+      { en: "CLI", read: "C-L-I", zh: "命令行工具", ex: "靠输入文字指令快速操控软件的界面。" },
+      { en: "Terminal", read: "特-米-闹", zh: "终端", ex: "电脑里敲命令的黑框窗口。" },
+      { en: "Repository", read: "瑞-波-齐-特-瑞", zh: "代码仓库（Repo）", ex: "在 GitHub 上存放项目文件的地方。" },
+      { en: "Commit", read: "卡-米-特", zh: "提交保存", ex: "把你在 GitHub 上改好的文件正式存下来。" },
+      { en: "Deploy", read: "迪-普-洛-伊", zh: "部署上线", ex: "把做好的网页或工具发布到网上大家能访问。" },
+      { en: "SDK", read: "S-D-K", zh: "软件开发工具包", ex: "官方打包好方便你快速接入的现成工具箱。" },
+      { en: "JSON", read: "杰-森", zh: "JSON 数据格式", ex: "软件和 AI 之间最爱用的结构化清单格式。" },
+      { en:
