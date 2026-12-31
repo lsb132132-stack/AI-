@@ -56,6 +56,7 @@
           <button id="filterDone" onclick="setFilter('done')" class="text-xs font-bold px-3 py-1.5 rounded-xl transition">已扫盲</button>
         </div>
         <input id="searchInput" oninput="render()" type="text" placeholder="搜索英文或中文..." class="text-xs border border-emerald-200 bg-emerald-50/40 rounded-xl px-3 py-1.5 w-40 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <button id="viewModeBtn" onclick="toggleViewMode()" class="text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">切换：单卡聚焦</button>
       </div>
     </section>
 
@@ -72,6 +73,8 @@
     const STORAGE_KEY = "ai_english_green_v3";
     let mastered = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let filterMode = "all";
+    let viewMode = "list";
+    let focusIndex = 0;
     let timerSeconds = 300;
     let timerInterval = null;
     let englishVoice = null;
@@ -118,6 +121,17 @@
       render();
     }
 
+    function toggleViewMode() {
+      viewMode = viewMode === "list" ? "focus" : "list";
+      focusIndex = 0;
+      document.getElementById("viewModeBtn").textContent = viewMode === "list" ? "切换：单卡聚焦" : "切换：全部列表";
+      render();
+    }
+
+    function moveFocus(step, len) {
+      focusIndex = (focusIndex + step + len) % len;
+      render();
+    }
     function setFilter(mode) {
       filterMode = mode;
       render();
@@ -179,31 +193,63 @@
         return;
       }
 
-      box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${list.map(w => {
+if (viewMode === "focus") {
+        if (focusIndex >= list.length) focusIndex = 0;
+        const w = list[focusIndex];
         const isDone = mastered.includes(w.en);
         const safeEn = w.en.replace(/'/g, "\\'");
-        return `
-        <div class="bg-white rounded-2xl p-4 card-shadow border ${isDone ? "border-emerald-300 bg-emerald-50/40" : "border-emerald-100"} flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-start justify-between gap-2">
+        box.innerHTML = `
+          <div class="max-w-lg mx-auto space-y-4">
+            <div class="bg-white rounded-2xl p-7 card-shadow border ${isDone ? "border-emerald-300 bg-emerald-50/40" : "border-emerald-100"} flex flex-col justify-between gap-4">
               <div>
-                <div class="text-2xl font-extrabold text-emerald-950">${w.en}</div>
-                <div class="text-xs text-emerald-700/80 mt-1">谐音：<span class="font-semibold">${w.read}</span></div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-4xl font-extrabold text-emerald-950">${w.en}</div>
+                    <div class="text-sm text-emerald-700/80 mt-1.5">谐音：<span class="font-semibold">${w.read}</span></div>
+                  </div>
+                  <button onclick="toggleMastered('${safeEn}')" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg border ${
+                    isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                  }">${isDone ? "已扫盲 ✓" : "标记已扫盲"}</button>
+                </div>
+                <div class="mt-4">
+                  <div class="text-2xl font-bold text-emerald-900">${w.zh}</div>
+                  <p class="text-base text-emerald-900/75 mt-2 leading-relaxed">${w.ex}</p>
+                </div>
               </div>
-              <button onclick="toggleMastered('${safeEn}')" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg border ${
-                isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"
-              }">${isDone ? "已扫盲 ✓" : "标记已扫盲"}</button>
+              <button onclick="speak('${safeEn}')" class="w-full text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl">🔊 点击跟读</button>
             </div>
-            <div class="mt-3">
-              <div class="text-lg font-bold text-emerald-900">${w.zh}</div>
-              <p class="text-sm text-emerald-900/70 mt-1 leading-relaxed">${w.ex}</p>
+            <div class="flex items-center justify-between">
+              <button onclick="moveFocus(-1, ${list.length})" class="text-sm font-bold bg-white border border-emerald-200 text-emerald-800 px-4 py-2 rounded-xl hover:bg-emerald-50">← 上一个</button>
+              <span class="text-xs font-bold text-emerald-800">${focusIndex + 1} / ${list.length}</span>
+              <button onclick="moveFocus(1, ${list.length})" class="text-sm font-bold bg-emerald-700 text-white px-4 py-2 rounded-xl hover:bg-emerald-800">下一个 →</button>
             </div>
-          </div>
-          <button onclick="speak('${safeEn}')" class="w-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl">🔊 点击跟读</button>
-        </div>`;
-      }).join("")}</div>`;
+          </div>`;
+      } else {
+        box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${list.map(w => {
+          const isDone = mastered.includes(w.en);
+          const safeEn = w.en.replace(/'/g, "\\'");
+          return `
+          <div class="bg-white rounded-2xl p-4 card-shadow border ${isDone ? "border-emerald-300 bg-emerald-50/40" : "border-emerald-100"} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-2xl font-extrabold text-emerald-950">${w.en}</div>
+                  <div class="text-xs text-emerald-700/80 mt-1">谐音：<span class="font-semibold">${w.read}</span></div>
+                </div>
+                <button onclick="toggleMastered('${safeEn}')" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg border ${
+                  isDone ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                }">${isDone ? "已扫盲 ✓" : "标记已扫盲"}</button>
+              </div>
+              <div class="mt-3">
+                <div class="text-lg font-bold text-emerald-900">${w.zh}</div>
+                <p class="text-sm text-emerald-900/70 mt-1 leading-relaxed">${w.ex}</p>
+              </div>
+            </div>
+            <button onclick="speak('${safeEn}')" class="w-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl">🔊 点击跟读</button>
+          </div>`;
+        }).join("")}</div>`;
+      }
     }
-
     render();
   </script>
 </body>
